@@ -1,0 +1,18 @@
+# Compiled binaries
+server
+*.o
+*.out
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS files
+.DS_Store
+
+# Debug artifacts
+*.dSYM/
+gdb.txt
+core
