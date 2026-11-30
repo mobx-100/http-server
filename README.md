@@ -1,6 +1,6 @@
-# Simple HTTP Server in C++
+# HTTP Server in C++
 
-A simple HTTP server built using C++ and Linux POSIX sockets.
+A HTTP server built using C++ and Linux POSIX sockets.
 
 I built this project to understand how an HTTP server works behind the scenes instead of relying on frameworks or libraries that handle everything for me.
 
