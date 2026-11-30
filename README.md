@@ -1,28 +1,48 @@
-# HTTP Server from Scratch (C++)
+# Simple HTTP Server in C++
 
-A minimal HTTP/1.1 server built from scratch in C++ using POSIX sockets. No external libraries — just the OS.
+A simple HTTP server built using C++ and Linux POSIX sockets.
 
-## Features (current)
-- TCP server listening on port 8080
-- Parses incoming HTTP request (logs to stdout)
-- Returns valid HTTP/1.1 response with status line, headers, and body
+I built this project to understand how an HTTP server works behind the scenes instead of relying on frameworks or libraries that handle everything for me.
 
-## Build & Run
-\`\`\`bash
-make
-./server
-\`\`\`
+### What it can do
 
-Then open http://localhost:8080 in a browser, or:
-\`\`\`bash
-curl -v http://localhost:8080
-\`\`\`
+- Handle GET and POST requests
+- Parse basic HTTP requests and headers
+- Serve static HTML, CSS and JavaScript files
+- Handle multiple client connections using threads
+- Support HTTP Keep-Alive connections
+- Compress responses using Gzip
+- Handle basic errors like 404 and 405
 
-## Roadmap
-- [ ] Serve files from disk (`index.html`, etc.)
-- [ ] Parse request path and method
-- [ ] Return proper 404 / 400 errors
-- [ ] Multi-client support (threads or epoll)
+### Built With
 
-## Tech
-C++17, POSIX sockets, Make
+- C++17
+- Linux POSIX Sockets
+- CMake
+- Pthreads
+- zlib
+
+### How to Run
+
+Install the dependencies (Fedora):
+
+```bash
+sudo dnf install gcc-c++ cmake make zlib-devel
+```
+
+Build the project:
+
+```bash
+cmake ..
+cmake --build .
+```
+
+Start the server:
+
+```bash
+./build/httpserver
+```
+
+The server runs at [http://localhost:8080](http://localhost:8080).
+
+
