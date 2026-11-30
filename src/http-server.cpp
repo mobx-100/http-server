@@ -7,8 +7,65 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include "HTTPRequest.hpp"
+#include<algorithm>
+#include<cctype>
 
 using namespace std;
+
+
+bool parseRequest(const string& raw, HTTPRequest& request) {
+    size_t line_end = raw.find("\r\n");
+    if (line_end == string::npos) return false;
+
+    string first_line = raw.substr(0, line_end);
+
+    size_t first_space = first_line.find(' ');
+    size_t second_space = first_line.find(' ', first_space + 1);
+
+    if (first_space == string::npos ||
+        second_space == string::npos ||
+        second_space == first_space + 1 ||
+        second_space == first_line.length() - 1)
+        return false;
+
+    request.method = first_line.substr(0, first_space);
+    request.path = first_line.substr(first_space + 1,
+                                     second_space - first_space - 1);
+    request.version = first_line.substr(second_space + 1);
+
+    size_t pos = line_end + 2;
+
+    while (true) {
+        size_t header_end = raw.find("\r\n", pos);
+        if (header_end == string::npos) return false;
+        if (header_end == pos) {
+            pos += 2;
+            break;
+        }
+
+        string header = raw.substr(pos, header_end - pos);
+        size_t colon = header.find(':');
+
+        if (colon == string::npos || colon == 0) return false;
+
+        string name = header.substr(0, colon);
+        string value = header.substr(colon + 1);
+
+        size_t start = value.find_first_not_of(" \t");
+        value = (start == string::npos) ? "" : value.substr(start);
+
+        transform(name.begin(), name.end(), name.begin(),
+                  [](unsigned char c) { return tolower(c); });
+
+        request.headers[name].push_back(value);
+        pos = header_end + 2;
+    }
+
+    request.body = raw.substr(pos);
+    return true;
+}
+
 
 int main() {
     int fd_ = socket(AF_INET, SOCK_STREAM, 0);
@@ -18,7 +75,7 @@ int main() {
     addr.sin_port = htons(8080);
     addr.sin_addr.s_addr = INADDR_ANY;
 
-    if (bind(fd_, (sockaddr *)&addr, sizeof(addr)) == -1) {
+    if (bind(fd_, (sockaddr*)&addr, sizeof(addr)) == -1) {
         perror("bind");
         close(fd_);
         return 1;
@@ -48,18 +105,18 @@ int main() {
             continue;
         }
 
-        string request(buffer);
-        cout << "\nReceived Request:\n" << request << "\n";
-        
-        //parsing path and method
-        size_t first_line_end = request.find("\r\n");
-        string first_line = request.substr(0, first_line_end);
-        size_t first_space = first_line.find(' ');
-        size_t second_space = first_line.find(' ', first_space + 1);
-        string method = first_line.substr(0, first_space);
-        string path = first_line.substr(first_space + 1, second_space - first_space - 1);
+        string raw_request(buffer, bytes_read);
+        HTTPRequest request;
 
-        cout << "Method: " << method << " | Path: " << path << "\n";
+    if(!parseRequest(raw_request, request)) {
+      close(client_fd);
+       continue;
+    }
+
+    cout << "Method: " << request.method << "\n";
+    cout << "Path: " << request.path << "\n";
+    cout << "Version: " << request.version << "\n";
+    cout << "Body: " << request.body << "\n";
 
         if (path == "/"){
             path = "/index.html";
